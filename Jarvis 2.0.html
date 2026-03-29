@@ -1,0 +1,136 @@
+<script>
+let started = false;
+let boss = "Manoj";
+let memory = {};
+
+// AUTO LISTEN LOOP
+function autoListen() {
+    listen();
+    setTimeout(autoListen, 5000); // listens every 5 sec
+}
+
+function boot() {
+    if (!started) {
+        started = true;
+        speak("Systems online. Hello Boss " + boss);
+        document.documentElement.requestFullscreen();
+        autoListen(); // 🔥 always listening
+    }
+}
+
+// SPEAK
+function speak(text) {
+    window.speechSynthesis.cancel();
+    const s = new SpeechSynthesisUtterance(text);
+
+    s.lang = /[అ-ః]/.test(text) ? "te-IN" : "en-US";
+    s.rate = 1;
+    s.pitch = 1.1;
+
+    window.speechSynthesis.speak(s);
+    document.getElementById("status").innerText = text;
+}
+
+// PROCESS COMMANDS
+function process(cmd) {
+    cmd = cmd.toLowerCase();
+
+    // WAKE WORD
+    if (cmd.includes("jarvis")) {
+        speak("Yes Boss");
+        return;
+    }
+
+    // TIME
+    if (cmd.includes("time")) {
+        speak("Time is " + new Date().toLocaleTimeString());
+    }
+
+    // DATE
+    else if (cmd.includes("date")) {
+        speak("Today is " + new Date().toLocaleDateString());
+    }
+
+    // WEATHER (basic)
+    else if (cmd.includes("weather")) {
+        speak("Please connect weather API for live data. Currently showing default.");
+    }
+
+    // NEWS
+    else if (cmd.includes("news")) {
+        speak("Opening latest news");
+        window.open("https://news.google.com");
+    }
+
+    // CALCULATOR
+    else if (cmd.includes("calculate")) {
+        let exp = cmd.replace("calculate", "");
+        try {
+            let result = eval(exp);
+            speak("Answer is " + result);
+        } catch {
+            speak("Invalid calculation");
+        }
+    }
+
+    // NOTES
+    else if (cmd.includes("note")) {
+        let note = cmd.replace("note", "");
+        localStorage.setItem("jarvis_note", note);
+        speak("Note saved");
+    }
+
+    else if (cmd.includes("show note")) {
+        speak(localStorage.getItem("jarvis_note") || "No notes found");
+    }
+
+    // MEMORY
+    else if (cmd.includes("remember")) {
+        let data = cmd.replace("remember", "");
+        memory["data"] = data;
+        speak("I will remember that");
+    }
+
+    else if (cmd.includes("what did you remember")) {
+        speak(memory["data"] || "Nothing stored");
+    }
+
+    // SSC
+    else if (cmd.includes("ssc")) {
+        speak("Opening SSC board");
+        window.open("https://bse.telangana.gov.in");
+    }
+
+    // YOUTUBE
+    else if (cmd.includes("youtube")) {
+        speak("Opening YouTube");
+        window.open("https://youtube.com");
+    }
+
+    // GOOGLE SEARCH
+    else {
+        speak("Searching Google");
+        window.open("https://www.google.com/search?q=" + cmd);
+    }
+}
+
+// LISTEN
+function listen() {
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Rec) return;
+
+    const r = new Rec();
+    r.lang = "en-IN";
+
+    r.onstart = () => {
+        document.getElementById("status").innerText = "Listening...";
+    };
+
+    r.onresult = (e) => {
+        let text = e.results[0][0].transcript;
+        process(text);
+    };
+
+    r.start();
+}
+      </script>
